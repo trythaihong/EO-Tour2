@@ -8,15 +8,33 @@ use Illuminate\Http\Request;
 
 class BookingController extends Controller
 {
-    public function index()
+    public function index(Request $request)
     {
-        $bookings = Booking::with('tour')->get();
+        $query = Booking::with('tour');
+
+        // Search filters
+        if ($request->filled('customer_name')) {
+            $query->where('customer_name', 'like', '%' . $request->customer_name . '%');
+        }
+
+        if ($request->filled('customer_email')) {
+            $query->where('customer_email', 'like', '%' . $request->customer_email . '%');
+        }
+
+        if ($request->filled('tour_name')) {
+            $query->whereHas('tour', function($q) use ($request) {
+                $q->where('name', 'like', '%' . $request->tour_name . '%');
+            });
+        }
+
+        $bookings = $query->get();
+
         return view('bookings.index', compact('bookings'));
     }
 
     public function create()
     {
-        $tours = Tour::where('status','active')->get();
+        $tours = Tour::where('status', 'active')->get();
         return view('bookings.create', compact('tours'));
     }
 
@@ -31,8 +49,7 @@ class BookingController extends Controller
 
         $tour = Tour::find($request->tour_id);
         $total_price = $tour->price * $request->people_count;
-        
-        
+
         Booking::create([
             'tour_id' => $request->tour_id,
             'customer_name' => $request->customer_name,

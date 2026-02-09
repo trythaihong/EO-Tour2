@@ -1,7 +1,7 @@
 @extends('layouts.app')
 
 @section('content')
-<h1>Tours</h1>
+
 
 <form method="GET" class="mb-3">
     <input type="text" name="search" placeholder="Search Tour" class="form-control" value="{{ request('search') }}">
@@ -55,10 +55,7 @@
 </table>
 
 <!-- Pagination links -->
-<br>
-<div class="text-center">
-
+<div class="d-flex justify-content-center mt-4">
     {{ $tours->links() }}
 </div>
-<br>
 @endsection
